@@ -45,6 +45,17 @@ bridge, option B), which the row never shows otherwise. It stays that way while 
 into the row, and the whole row comes back on any other tile, or anywhere else on the home. An app with
 nothing on the go leaves the whole row where it is.
 
+## The Simple look
+
+Home settings, Look, **Simple** (or `home.look` `"simple"`, or `?theme=simple` for a preview): the Classic
+layout (people, the clock, Keep watching, your apps) on a plain dark ground. There is no photo, no
+scene, no scrim and no weather canvas, so it draws less and starts fast on a slow TV, including the
+older Samsung and LG browsers. Tiles are flat, the clock and headings are bold white, and the focus
+ring is a plain white outline with no glow and no burn-in nudge. Its rules are in `app.css` (the Simple
+section) and use only properties the file already uses. A couch-tv Studio design shows in it as in Classic.
+`samsung/build.py` with `COUCH_CONFIG` pointing at a config whose `home.look` is `"simple"` builds a Samsung
+app that starts in it.
+
 ## The Loop look
 
 Home settings, Look, **Loop** (or `home.look` `"loop"`): the background is one short clip of a place,

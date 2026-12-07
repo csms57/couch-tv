@@ -45,7 +45,7 @@ ok(pick(undefined, "snow") === "snow" && pick(undefined, "rain") === "rain", "a 
 ok(pick(false, "snow") === false && pick("rain", true) === "rain", "the person's own pick wins");
 ok(pick("hail", "yes") === false, "anything else is off");
 // rain and snow stop under the black overlays and the OLED look
-ok(/function ambientBlocked\(\) \{ return LOOP \|\| OLED \|\| idleAmbientActive \|\| screenOffActive; \}/.test(app), "ambientBlocked covers Loop, OLED, the ambient clock and Screen off");
+ok(/function ambientBlocked\(\) \{ return LOOP \|\| OLED \|\| SIMPLE \|\| idleAmbientActive \|\| screenOffActive; \}/.test(app), "ambientBlocked covers Loop, OLED, the ambient clock and Screen off");
 ok(/var wxOn = !!WX_AMBIENT && \(WX_SHOW \|\| wxFixed\(\)\) && !ambientBlocked\(\);\s*a\.setEnabled\(wxOn\);/.test(app), "ambientSync enables the effect only when not blocked");
 ok(/\(\(wxOn\) \|\| WX_SUN_GRADE\)/.test(app), "the weather layers follow the same switch");
 const fnBody = (name) => { const i = app.indexOf("function " + name + "("); let d = 0, j = app.indexOf("{", i); const st = j; for (; j < app.length; j++) { if (app[j] === "{") d++; else if (app[j] === "}" && --d === 0) break; } return app.slice(st, j); };

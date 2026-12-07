@@ -121,7 +121,7 @@ const tick = () => new Promise((r) => setImmediate(r));
 
 (async function () {
   // ---------------- the look: a fourth value, the body class, NIGHT stays on (the dock and the cards) ----------------
-  assert(/if \(THEME !== "classic" && THEME !== "oled" && THEME !== "loop"\) THEME = "night";/.test(source), 'readConfig accepts loop');
+  assert(/if \(THEME !== "classic" && THEME !== "oled" && THEME !== "loop" && THEME !== "simple"\) THEME = "night";/.test(source), 'readConfig accepts loop and simple');
   context.setLook('loop');
   assert.strictEqual(context.LOOP, true);
   assert.strictEqual(context.NIGHT, true, 'Loop is laid out like Night');
@@ -139,8 +139,19 @@ const tick = () => new Promise((r) => setImmediate(r));
   delete storage['tvhome.look'];
   context.HOME = { look: 'loop' };
   assert.strictEqual(context.lookSetting(), 'loop', 'home.look may say loop');
-  assert(/else if \(THEME === "classic"\) ST\.look = "loop";\n\s*else ST\.look = "night";/.test(source), 'the Look button cycles through Loop');
-  assert(/\["night", "oled", "classic", "loop"\]\.forEach/.test(source), 'Home settings, Look lists Loop');
+  assert(/else if \(THEME === "classic"\) ST\.look = "loop";\n\s*else if \(THEME === "loop"\) ST\.look = "simple";\n\s*else ST\.look = "night";/.test(source), 'the Look button cycles through Loop and Simple');
+  assert(/\["night", "oled", "classic", "loop", "simple"\]\.forEach/.test(source), 'Home settings, Look lists Loop and Simple');
+  // the Simple look: the Classic layout on a plain ground, its own class and nothing else switched on
+  context.setLook('simple');
+  assert.strictEqual(context.SIMPLE, true);
+  assert(!context.NIGHT && !context.LOOP && !context.OLED, 'Simple lays out like Classic');
+  assert(root.classList.contains('theme-simple') && !root.classList.contains('theme-night'), 'html carries theme-simple only');
+  context.HOME = { look: 'simple' };
+  assert.strictEqual(context.lookSetting(), 'simple', 'home.look may say simple');
+  context.HOME = { look: 'loop' };
+  context.setLook('night');
+  assert.strictEqual(context.SIMPLE, false);
+  assert(!root.classList.contains('theme-simple'), 'Night has no theme-simple');
   assert(/THEME === "classic" \? t\("look_loop"\)/.test(source), 'the Look button names Loop next after Classic');
 
   // ---------------- the variant: sunPhase() with Follow the sun, else day; a missing file falls back ----------------

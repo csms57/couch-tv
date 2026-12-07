@@ -1911,6 +1911,69 @@ html.theme-oled, html.theme-oled body {
   box-shadow: 0 0 2rem rgba(0, 0, 0, 0.85), inset 0 0 0 0.0625rem rgba(255, 255, 255, 0.18);
 }
 
+/* ================= The Simple look (Home settings, Look, Simple; home.look "simple") =================
+   The Classic layout on a plain dark ground: no photo, no scenes, no scrim, no weather canvas, so
+   it draws less and starts fast on a slow TV. Flat tiles, high contrast text and a plain white
+   focus ring with no glow and no burn-in shift. Written with the properties the rest of this file
+   already uses, so the older Samsung and LG browsers (html.old-engine) draw it too. */
+html.theme-simple, html.theme-simple body {
+  background: #0e0f12 !important;
+  background-color: #0e0f12 !important;
+}
+.theme-simple .bg,
+.theme-simple .bgvid,
+.theme-simple .scenes,
+.theme-simple .ambient-lighting,
+.theme-simple .weather-canvas,
+.theme-simple .scrim {
+  display: none !important;
+}
+.theme-simple .people,
+.theme-simple .qbtn:not(.focus):not(.set),   /* the focused button keeps its white face, or its dark text vanishes */
+.theme-simple .ncard {
+  background: #1b1d23;
+  box-shadow: none;
+}
+.theme-simple .grid {
+  background: transparent;   /* the tiles carry their own colour; no slab behind them */
+  box-shadow: none;
+}
+.theme-simple .tile.focus .face,
+.theme-simple .app.focus .face {
+  box-shadow: 0 0 0 0.3rem #ffffff !important;
+  transform: none;
+}
+.theme-simple .qbtn.focus,
+.theme-simple .person.focus,
+.theme-simple .ncard.focus {
+  box-shadow: 0 0 0 0.25rem #ffffff !important;
+}
+.theme-simple .shelf-head h2,
+.theme-simple .time {
+  color: #ffffff;
+  text-shadow: none;
+  font-weight: 700;
+}
+.theme-simple .date,
+.theme-simple .place,
+.theme-simple .shelf-head .status {
+  color: #b8bcc6;
+  text-shadow: none;
+}
+.theme-simple .settings,
+.theme-simple .smart {
+  background: #0e0f12;
+  box-shadow: none;
+}
+.theme-simple .gear-pop,
+.theme-simple .app-pop,
+.theme-simple .people-pop,
+.theme-simple .sleep-menu {
+  background: #1b1d23;
+  box-shadow: 0 0 0 0.0625rem rgba(255, 255, 255, 0.18);
+}
+.old-engine.theme-simple .settings, .old-engine.theme-simple .smart { background: #0e0f12; }
+
 /* ================= Ambient Music Art Screen =================
    When background music is streaming (Spotify, YouTube Music, Plex),
    couch-tv transforms into an ambient album display with dynamic color glow. */

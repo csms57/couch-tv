@@ -84,6 +84,7 @@
   // The look: ?theme= for a preview, then Home settings (or the Look button) on this TV, then home.look.
   // LOOP: the Loop look, laid out like Night (NIGHT stays true in it), see setLook()
   var THEME = "night", NIGHT = true, OLED = false, LOOP = false, CHRISTMAS = false, CLOCK24 = false;
+  var SIMPLE = false;   // the Simple look (setLook())
   var CLOCK_SECONDS = false, clockSecondsTimer = null;
   var DIGITS = false;   // Arabic-Indic digits for the clock, date and widget numbers (home.digits "arab")
   // OLED burn-in protection: micro-shift (±2px) every 60 seconds in the OLED look. The Smart Idle
@@ -1047,7 +1048,7 @@
       .filter(function (q, i, a) { return QUICK_ALL.indexOf(q) >= 0 && a.indexOf(q) === i; });
     if (GATE.owner && ST.look === "loop") ST.look = "night";
     THEME = (Q.match(/[?&]theme=([a-z]+)/) || [])[1] || lookSetting();
-    if (THEME !== "classic" && THEME !== "oled" && THEME !== "loop") THEME = "night";
+    if (THEME !== "classic" && THEME !== "oled" && THEME !== "loop" && THEME !== "simple") THEME = "night";
     // Couch TV Studio's own preview (?designer=1) is there to show a design, and no design runs in
     // the Loop look (start()), so the preview takes the Night look the designs are laid out for
     if (THEME === "loop" && GATE.preview) THEME = "night";
@@ -1170,7 +1171,7 @@
   }
   function lookSetting() {
     var l = ST.look || kept("tvhome.look") || HOME.look || "night";
-    return (l === "classic" || l === "oled" || l === "loop") ? l : "night";
+    return (l === "classic" || l === "oled" || l === "loop" || l === "simple") ? l : "night";
   }
   // The Loop look (docs/TV-HOME.md, "The Loop look") is laid out like Night (the dock, the row of
   // cards, the More apps panel), so NIGHT stays true in it; LOOP switches off what Night draws over
@@ -1182,9 +1183,11 @@
     LOOP = THEME === "loop";
     NIGHT = THEME === "night" || LOOP;
     OLED = THEME === "oled";
+    SIMPLE = THEME === "simple";   // the Classic layout on a plain ground: no photo, no scrim, big type, a plain white focus ring (app.css, the Simple section)
     var root = document.documentElement;
     root.classList.toggle("theme-night", NIGHT);
     root.classList.toggle("theme-oled", OLED);
+    root.classList.toggle("theme-simple", SIMPLE);
     root.classList.toggle("theme-loop", LOOP);
     if (document.body) document.body.classList.toggle("theme-loop", LOOP);
   }
@@ -1501,7 +1504,7 @@
   }
 
   function showPhoto() {
-    if (NIGHT) { $("place").textContent = ""; return; }   // the scenes carry their own photos
+    if (NIGHT || SIMPLE) { $("place").textContent = ""; return; }   // the scenes carry their own photos; the Simple look has none
     if (KEEP_PHOTO) { var at = pickedPhoto(); if (at >= 0) photo = at; }
     var list = classicPhotos(), p = list[photo % list.length];
     setBg(p.src || bgPath(p.file, ".jpg"), false);
@@ -2864,7 +2867,7 @@
   // The ambient weather effects follow the settings: off unless chosen, never under Lighter home or
   // on an old engine (the slow boxes Lighter home is for), and not while an app or Settings is up.
   // Rain and snow stop where the home goes dark or black: the ambient clock (Smart Idle), Screen off and the OLED look, and in the Loop look.
-  function ambientBlocked() { return LOOP || OLED || idleAmbientActive || screenOffActive; }
+  function ambientBlocked() { return LOOP || OLED || SIMPLE || idleAmbientActive || screenOffActive; }
   function reducedMotion() { try { return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); } catch (e) { return false; } }
   function ambientSync() {
     var a = window.AmbientWeather;
@@ -4283,7 +4286,7 @@
         el.innerHTML = ICONS.picture + "<span>" + esc(picLabel()) + "</span>";
         el.classList.toggle("off", !picCanSet);
       } else if (q === "look") {
-        var nextLbl = THEME === "night" ? t("oled_look") : THEME === "oled" ? t("classic_look") : THEME === "classic" ? t("look_loop") : t("night_look");
+        var nextLbl = THEME === "night" ? t("oled_look") : THEME === "oled" ? t("classic_look") : THEME === "classic" ? t("look_loop") : THEME === "loop" ? t("look_simple") : t("night_look");
         el.innerHTML = ICONS.look + "<span>" + esc(nextLbl) + "</span>";
       } else if (q === "soundscape") {
         var curSound = window.Soundscape ? window.Soundscape.current() : "off";
@@ -4380,6 +4383,7 @@
     if (THEME === "night") ST.look = "oled";
     else if (THEME === "oled") ST.look = "classic";
     else if (THEME === "classic") ST.look = "loop";
+    else if (THEME === "loop") ST.look = "simple";
     else ST.look = "night";
     keep("tvhome.look", ST.look);
     saveSettings();
@@ -7859,7 +7863,7 @@
   }
   function lookRows() {
     var look = lookSetting(), st = sceneState(), rows = [head(t("look_head"))];
-    ["night", "oled", "classic", "loop"].forEach(function (id) {
+    ["night", "oled", "classic", "loop", "simple"].forEach(function (id) {
       // Loop is a name, the same in every language, with no second line (docs/TV-HOME.md, "The Loop look")
       rows.push({ kind: "choice", key: "look:" + id, label: t("look_" + id), sub: id === "loop" ? "" : t("look_" + id + "_sub"), checked: look === id,
         act: function () { ST.look = id; keep("tvhome.look", id); saveSettings(); } });

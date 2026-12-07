@@ -289,7 +289,7 @@ def _my_scenes(items):
 
 
 # The four looks the home can wear. Loop is the video one (docs/LOOP.md): it needs the files below.
-LOOKS = ("night", "classic", "oled", "loop")
+LOOKS = ("night", "classic", "oled", "loop", "simple")
 
 # The Loop look's footage, made by scripts/make-loop.sh on this computer (git ignores the folder):
 # <variant>.mp4 and its 160x90 blurred copy <variant>-blur.mp4 for the glass, with a poster of
